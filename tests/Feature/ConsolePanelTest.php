@@ -6,6 +6,9 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
+use Filament\Notifications\Livewire\Notifications;
+use Filament\Notifications\Notification;
+use Filament\Notifications\NotificationMailbox;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -107,6 +110,19 @@ function consoleStorefrontFormData(): array
         'storefront_image_id' => StorefrontImage::factory()->active()->create()->id,
         'storefront_slug' => 'console-flowers',
     ];
+}
+
+function consoleStoreCreatedNotificationBody(): ?string
+{
+    resolve(NotificationMailbox::class)->flush();
+
+    $component = new Notifications;
+    $component->mount();
+    $component->pullNotifications();
+
+    return $component->notifications
+        ->first(fn (Notification $notification): bool => $notification->getTitle() === __('vendra-store::messages.store_created'))
+        ?->getBody();
 }
 
 function platformCurrency(string $code): Currency
@@ -651,7 +667,8 @@ describe('stores', function (): void {
 
         assertDatabaseHas('store_domains', ['name' => 'local-source.test']);
         assertDatabaseMissing('storefront_deployments', ['domain' => 'local-source.test']);
-        expect(session('filament.notifications.0.body'))
+        expect(consoleStoreCreatedNotificationBody())
+            ->toBeString()
             ->toContain('Administrator username:')
             ->not->toContain(__('vendra-store::messages.storefront_requested'));
     });
@@ -688,7 +705,7 @@ describe('stores', function (): void {
         $deployment = StorefrontDeployment::query()->where('domain', 'console-flowers.test')->firstOrFail();
         expect(Arr::get($deployment->configuration, 'contact.email'))->toBe('contact@console-flowers.test')
             ->and(Arr::get($deployment->configuration, 'contact.mobilePhone'))->toBe('00000000000')
-            ->and(session('filament.notifications.0.body'))->toContain(__('vendra-store::messages.storefront_requested'));
+            ->and(consoleStoreCreatedNotificationBody())->toBeString()->toContain(__('vendra-store::messages.storefront_requested'));
     });
 
     it('reports a missing runtime after creating sample storefront details', function (): void {
@@ -708,7 +725,8 @@ describe('stores', function (): void {
             'domain' => 'waiting-store.test',
             'status' => 'pending',
         ]);
-        expect(session('filament.notifications.0.body'))
+        expect(consoleStoreCreatedNotificationBody())
+            ->toBeString()
             ->toContain(__('vendra-store::messages.storefront_waiting_for_runtime'));
     });
 
@@ -729,7 +747,7 @@ describe('stores', function (): void {
             ->toThrow(RuntimeException::class, 'Deployment write failed.');
 
         assertDatabaseMissing('store_domains', ['name' => 'failed-store.test']);
-        expect(session('filament.notifications'))->toBeNull();
+        Notification::assertNotNotified();
     });
 
     it('blocks store creation once the reseller reaches its plan limit', function (): void {

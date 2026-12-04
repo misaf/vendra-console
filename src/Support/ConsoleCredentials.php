@@ -14,7 +14,7 @@ final class ConsoleCredentials
     {
         $command->info($message);
         $command->table(['Console URL', 'Email', 'Password'], [
-            [Filament::getPanel('console')->getLoginUrl(), $email, OutputFormatter::escape($password)],
+            [Filament::getPanel('console')?->getLoginUrl(), $email, OutputFormatter::escape($password)],
         ]);
     }
 }
