@@ -8,7 +8,6 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
@@ -37,6 +36,7 @@ use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraReseller\Support\ResellersOverPlan;
 use Misaf\VendraSubscription\Enums\SubscriptionStatus;
 use Misaf\VendraSupport\Enums\PlanFeature;
+use Misaf\VendraSupport\Filament\Tables\Columns\BooleanIconColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\IsActiveIconColumn;
 use Misaf\VendraSupport\Filament\Tables\Columns\RowIndexColumn;
@@ -44,10 +44,8 @@ use Misaf\VendraSupport\Filament\Tables\Columns\UpdatedAtColumn;
 use Misaf\VendraSupport\Filament\Tables\Filters\IsActiveFilter;
 use Misaf\VendraUser\Filament\Tables\Columns\EmailColumn;
 use Misaf\VendraUser\Filament\Tables\Columns\EmailVerifiedAtColumn;
-use Misaf\VendraUser\Filament\Tables\Columns\UsernameColumn;
 use Misaf\VendraUser\Filament\Tables\Filters\QueryBuilder\Constraints\EmailConstraint;
 use Misaf\VendraUser\Filament\Tables\Filters\QueryBuilder\Constraints\EmailVerifiedAtConstraint;
-use Misaf\VendraUser\Filament\Tables\Filters\QueryBuilder\Constraints\UsernameConstraint;
 
 final class ResellerTable
 {
@@ -56,9 +54,6 @@ final class ResellerTable
         return $table
             ->columns([
                 RowIndexColumn::make(),
-
-                UsernameColumn::make('user.username')
-                    ->sortable(),
 
                 EmailColumn::make('user.email')
                     ->sortable(),
@@ -69,9 +64,8 @@ final class ResellerTable
                     ->label(__('vendra-console::attributes.stores_count'))
                     ->alignCenter(),
 
-                IconColumn::make('has_priority_support')
+                BooleanIconColumn::make('has_priority_support')
                     ->label(PlanFeature::PrioritySupport->getLabel())
-                    ->boolean()
                     ->alignCenter()
                     ->sortable(),
 
@@ -114,7 +108,6 @@ final class ResellerTable
 
                     QueryBuilder::make()
                         ->constraints([
-                            UsernameConstraint::make('user.username'),
                             EmailConstraint::make('user.email'),
                             EmailVerifiedAtConstraint::make('user.email_verified_at'),
                         ]),

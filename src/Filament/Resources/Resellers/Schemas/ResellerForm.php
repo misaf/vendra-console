@@ -14,7 +14,6 @@ use Misaf\VendraConsole\Filament\Resources\Resellers\Actions\Concerns\ValidatesR
 use Misaf\VendraSubscription\Models\Plan;
 use Misaf\VendraSupport\Filament\Actions\GeneratePasswordAction;
 use Misaf\VendraSupport\Filament\Forms\Components\IsActiveToggle;
-use Misaf\VendraUser\Support\UserRules;
 
 final class ResellerForm
 {
@@ -24,16 +23,6 @@ final class ResellerForm
     {
         return $schema
             ->components([
-                TextInput::make('username')
-                    ->afterStateUpdated(fn (Livewire $livewire) => $livewire->validateOnly('data.username'))
-                    ->label(__('vendra-console::attributes.username'))
-                    ->extraAttributes(['dir' => 'ltr'])
-                    ->live(onBlur: true)
-                    ->minLength(UserRules::USERNAME_MIN_LENGTH)
-                    ->maxLength(UserRules::USERNAME_MAX_LENGTH)
-                    ->rules(self::resellerUsernameRules())
-                    ->required(),
-
                 TextInput::make('email')
                     ->afterStateUpdated(fn (Livewire $livewire) => $livewire->validateOnly('data.email'))
                     ->label(__('vendra-console::attributes.email'))

@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use InvalidArgumentException;
+use Misaf\VendraConsole\Filament\Resources\Stores\Actions\OpenStoreAdminGlobalSearchAction;
 use Misaf\VendraConsole\Filament\Resources\Stores\Pages\CreateStore;
 use Misaf\VendraConsole\Filament\Resources\Stores\Pages\EditStore;
 use Misaf\VendraConsole\Filament\Resources\Stores\Pages\ListStores;
@@ -129,12 +130,9 @@ final class StoreResource extends Resource
         $store = self::store($record);
 
         return [
-            Action::make('openAdmin')
+            OpenStoreAdminGlobalSearchAction::make()
                 ->label(__('vendra-console::attributes.admin_url'))
-                ->url(
-                    $store->adminUrl(),
-                    shouldOpenInNewTab: true,
-                ),
+                ->record($store),
         ];
     }
 

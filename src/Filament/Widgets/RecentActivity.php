@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Misaf\VendraConsole\Filament\Widgets;
 
-use Filament\Actions\Action;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
 use Misaf\VendraActivityLog\Models\ActivityLog;
-use Misaf\VendraConsole\Filament\Resources\ActivityLogs\ActivityLogResource;
+use Misaf\VendraConsole\Filament\Resources\ActivityLogs\Actions\ViewAllActivityTableAction;
 use Misaf\VendraConsole\Filament\Resources\ActivityLogs\Tables\ActivityLogTable;
 use Misaf\VendraSupport\Filament\Tables\Columns\CreatedAtColumn;
 
@@ -30,10 +29,7 @@ final class RecentActivity extends TableWidget
                 CreatedAtColumn::make(),
             ])
             ->headerActions([
-                Action::make('viewAllActivity')
-                    ->label(__('vendra-console::actions.view_all'))
-                    ->link()
-                    ->url(ActivityLogResource::getUrl('index')),
+                ViewAllActivityTableAction::make(),
             ])
             ->paginated(false);
     }

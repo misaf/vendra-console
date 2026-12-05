@@ -7,7 +7,6 @@ namespace Misaf\VendraConsole\Filament\Pages;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -16,6 +15,7 @@ use Illuminate\Support\Arr;
 use Misaf\VendraConsole\Settings\BillingSettings;
 use Misaf\VendraConsole\Settings\ConsoleSettings;
 use Misaf\VendraStore\Settings\StoreCreationSettings;
+use Misaf\VendraSupport\Filament\Forms\Components\BooleanToggle;
 
 /**
  * Edit `StoreCreationSettings`, `ConsoleSettings` and `BillingSettings` in one transaction.
@@ -99,10 +99,9 @@ final class ManagePlatformSettings extends SettingsPage
                 Section::make(__('vendra-console::attributes.store_creation'))
                     ->description(__('vendra-console::attributes.store_creation_description'))
                     ->schema([
-                        Toggle::make('open')
+                        BooleanToggle::make('open')
                             ->label(__('vendra-console::attributes.store_creation_open'))
-                            ->helperText(__('vendra-console::attributes.store_creation_open_hint'))
-                            ->rules(['boolean']),
+                            ->helperText(__('vendra-console::attributes.store_creation_open_hint')),
                     ])
                     ->columnSpanFull(),
             ]);

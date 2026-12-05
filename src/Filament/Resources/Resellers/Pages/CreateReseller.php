@@ -22,7 +22,6 @@ final class CreateReseller extends CreateRecord
     {
         ['reseller' => $reseller] = resolve(CreateResellerAction::class)->execute(
             plan: Plan::query()->findOrFail(Arr::integer($data, 'plan_id')),
-            username: Arr::string($data, 'username'),
             email: Arr::string($data, 'email'),
             password: Arr::string($data, 'password'),
             active: Arr::boolean($data, 'active', true),

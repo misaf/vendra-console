@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Misaf\VendraConsole\Filament\Resources\Invoices\Tables;
 
-use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
@@ -12,11 +11,10 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Misaf\VendraConsole\Filament\Resources\Invoices\Actions\DownloadSubscriptionInvoiceTableAction;
 use Misaf\VendraReseller\Models\Reseller;
 use Misaf\VendraSubscription\Models\SubscriptionInvoice;
-use Misaf\VendraSubscription\Support\SubscriptionInvoicePdf;
 use Misaf\VendraSupport\Filament\Tables\Columns\RowIndexColumn;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class InvoiceTable
 {
@@ -68,16 +66,8 @@ final class InvoiceTable
                 layout: FiltersLayout::AboveContentCollapsible,
             )
             ->recordActions([
-                Action::make('download')
-                    ->label(__('vendra-console::actions.download'))
-                    ->icon(Heroicon::OutlinedArrowDownTray)
-                    ->action(fn (SubscriptionInvoice $record): StreamedResponse => response()->streamDownload(
-                        function () use ($record): void {
-                            echo SubscriptionInvoicePdf::render($record);
-                        },
-                        $record->downloadName(),
-                        ['Content-Type' => 'application/pdf'],
-                    )),
+                DownloadSubscriptionInvoiceTableAction::make()
+                    ->label(__('vendra-console::actions.download')),
             ])
             ->defaultSort(column: 'issued_at', direction: 'desc');
     }

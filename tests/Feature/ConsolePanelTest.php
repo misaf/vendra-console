@@ -147,7 +147,7 @@ describe('console panel', function (): void {
         $reseller = Reseller::factory()->active()
             ->for(User::factory()->state([
                 'tenant_id' => null,
-                'username' => 'search_partner',
+                'username' => null,
                 'email' => 'partner-search@example.com',
             ]))
             ->create();
@@ -163,7 +163,7 @@ describe('console panel', function (): void {
 
         expect($planResult->title)->toBe($plan->name)
             ->and($planResult->url)->toBe(PlanResource::getUrl('edit', ['record' => $plan]))
-            ->and($resellerResult->title)->toBe('search_partner')
+            ->and($resellerResult->title)->toBe('partner-search@example.com')
             ->and($resellerResult->details)->toBe([
                 __('vendra-console::attributes.email') => 'partner-search@example.com',
             ])
@@ -436,7 +436,7 @@ describe('resellers', function (): void {
         $reseller = Reseller::factory()->active()->create();
         $user = User::factory()->create([
             'tenant_id' => null,
-            'username' => 'overview_owner',
+            'username' => null,
             'email_verified_at' => '2026-01-02 08:15:00',
         ]);
         $reseller->user()->associate($user)->save();
@@ -448,7 +448,6 @@ describe('resellers', function (): void {
 
         livewire(ViewReseller::class, ['record' => $reseller->getKey()])
             ->assertOk()
-            ->assertSee($user->username)
             ->assertSee($user->email)
             ->assertSee('2026-01-02 08:15')
             ->assertSee($reseller->created_at?->format('Y-m-d H:i'))
@@ -462,7 +461,6 @@ describe('resellers', function (): void {
         livewire(CreateReseller::class)
             ->fillForm([
                 'plan_id' => Plan::factory()->active()->create()->getKey(),
-                'username' => 'paused_owner',
                 'email' => 'reseller@gmail.com',
                 'password' => 'Secure123',
                 'password_confirmation' => 'Secure123',
@@ -471,14 +469,14 @@ describe('resellers', function (): void {
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $reseller = Reseller::forUser(User::query()->where('username', 'paused_owner')->sole());
+        $reseller = Reseller::forUser(User::query()->where('email', 'reseller@gmail.com')->sole());
 
         expect($reseller?->active)->toBeFalse()
             ->and($reseller?->user)->toBeInstanceOf(User::class)
             ->and(Hash::check('Secure123', $reseller?->user->password))->toBeTrue();
     });
 
-    it('creates a reseller whose username and email are only used inside a store', function (): void {
+    it('creates a reseller whose email is only used inside a store', function (): void {
         actAsConsoleAdmin();
 
         User::factory()->forTenant(createTestTenant())->create([
@@ -489,7 +487,6 @@ describe('resellers', function (): void {
         livewire(CreateReseller::class)
             ->fillForm([
                 'plan_id' => Plan::factory()->active()->create()->getKey(),
-                'username' => 'shared_name',
                 'email' => 'shared@gmail.com',
                 'password' => 'Secure123',
                 'password_confirmation' => 'Secure123',
@@ -497,24 +494,23 @@ describe('resellers', function (): void {
             ->call('create')
             ->assertHasNoFormErrors();
 
-        expect(User::query()->whereNull('tenant_id')->where('username', 'shared_name')->exists())->toBeTrue();
+        expect(User::query()->whereNull('tenant_id')->where('email', 'shared@gmail.com')->whereNull('username')->exists())->toBeTrue();
     });
 
-    it('rejects a reseller username another tenantless user already holds', function (): void {
+    it('rejects a reseller email another tenantless user already holds', function (): void {
         actAsConsoleAdmin();
 
-        User::factory()->create(['tenant_id' => null, 'username' => 'taken_name']);
+        User::factory()->create(['tenant_id' => null, 'email' => 'taken@gmail.com']);
 
         livewire(CreateReseller::class)
             ->fillForm([
                 'plan_id' => Plan::factory()->active()->create()->getKey(),
-                'username' => 'taken_name',
-                'email' => 'fresh@gmail.com',
+                'email' => 'taken@gmail.com',
                 'password' => 'Secure123',
                 'password_confirmation' => 'Secure123',
             ])
             ->call('create')
-            ->assertHasFormErrors(['username' => 'unique']);
+            ->assertHasFormErrors(['email' => 'unique']);
     });
 
     it('filters resellers by active', function (): void {

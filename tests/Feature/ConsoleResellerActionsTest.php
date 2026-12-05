@@ -195,25 +195,25 @@ it('flags and filters resellers whose plan includes priority support', function 
         ->assertCanNotSeeTableRecords([$standard]);
 });
 
-it('shows the reseller user and filters resellers by it', function (string $type, array $settings, string $operator): void {
+it('shows the reseller email and filters resellers by email details', function (string $type, array $settings, string $operator): void {
     actingConsoleAdmin();
 
     $matching = Reseller::factory()->active()->create();
-    $matching->user->forceFill(['username' => 'acme', 'email' => 'sales@acme.test', 'email_verified_at' => null])->save();
+    $matching->user->forceFill(['email' => 'sales@acme.test', 'email_verified_at' => null])->save();
     $other = Reseller::factory()->active()->create();
-    $other->user->forceFill(['username' => 'globex', 'email' => 'sales@globex.test', 'email_verified_at' => now()])->save();
+    $other->user->forceFill(['email' => 'sales@globex.test', 'email_verified_at' => now()])->save();
 
     livewire(ListResellers::class)
         ->loadTable()
         ->assertTableColumnStateSet('user.email', 'sales@acme.test', $matching)
         ->assertTableColumnExists('user.email_verified_at')
+        ->assertTableColumnDoesNotExist('user.username')
         ->filterTable('queryBuilder', ['rules' => [
             'rule' => ['type' => $type, 'data' => ['operator' => $operator, 'settings' => $settings]],
         ]])
         ->assertCanSeeTableRecords([$matching])
         ->assertCanNotSeeTableRecords([$other]);
 })->with([
-    'username' => ['user.username', ['text' => 'acme'], 'contains'],
     'email' => ['user.email', ['text' => 'acme.test'], 'endsWith'],
     'unverified email' => ['user.email_verified_at', [], 'isFilled.inverse'],
 ]);
@@ -417,7 +417,6 @@ it('validates a replacement reseller email as strictly as reseller creation', fu
 
     livewire(ListResellers::class)
         ->callAction(TestAction::make('replaceUserAccount')->table($reseller), [
-            'username' => 'replacement',
             'email' => 'replacement@localhost',
             'password' => 'NewSecure123',
             'password_confirmation' => 'NewSecure123',
@@ -448,7 +447,6 @@ it('replaces a reseller main account while preserving the old identity', functio
 
     livewire(ListResellers::class)
         ->callAction(TestAction::make('replaceUserAccount')->table($reseller), [
-            'username' => 'replacement',
             'email' => 'replacement@example.com',
             'password' => 'NewSecure123',
             'password_confirmation' => 'NewSecure123',

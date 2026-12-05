@@ -117,7 +117,7 @@ final class ResellerResource extends Resource
      */
     public static function getGloballySearchableAttributes(): array
     {
-        return ['user.username', 'user.email'];
+        return ['user.email'];
     }
 
     /**

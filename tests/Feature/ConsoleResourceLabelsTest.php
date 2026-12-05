@@ -57,11 +57,11 @@ it('shows the storefront image reference in the deployment list', function (): v
         ->assertTableColumnStateSet('storefrontImage.image', $deployment->storefrontImage->image, $deployment);
 });
 
-it('labels the reseller list by its user username', function (): void {
+it('labels the reseller list by its user email', function (): void {
     actAsLabellingConsoleUser();
 
     livewire(ListResellers::class)
-        ->assertTableColumnExists('user.username', fn (TextColumn $column): bool => $column->getLabel() === __('vendra-console::attributes.username'));
+        ->assertTableColumnExists('user.email', fn (TextColumn $column): bool => $column->getLabel() === __('vendra-user::attributes.email'));
 });
 
 it('shows store and storefront statuses as their enum badges in the store list', function (): void {
