@@ -1,0 +1,81 @@
+{
+    "name": "misaf/vendra-console",
+    "description": "The console (platform admin) panel for the Vendra platform",
+    "license": "MIT",
+    "type": "vendra-module",
+    "keywords": [
+        "laravel",
+        "filamentphp",
+        "misaf",
+        "vendra",
+        "console"
+    ],
+    "authors": [
+        {
+            "name": "Ehsan Mahmoodi",
+            "email": "misaf.1990@gmail.com",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://github.com/misaf/vendra-console",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-console/issues",
+        "source": "https://github.com/misaf/vendra-console"
+    },
+    "require": {
+        "php": "^8.4",
+        "awcodes/filament-badgeable-column": "^4.0",
+        "cknow/laravel-money": "^8.5",
+        "filament/filament": "^5.6.8",
+        "illuminate/console": "^13.0",
+        "illuminate/contracts": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/support": "^13.0",
+        "misaf/laravel-email-verification-emailable": "^2.0",
+        "misaf/vendra-activity-log": "self.version",
+        "misaf/vendra-currency": "self.version",
+        "misaf/vendra-language": "self.version",
+        "misaf/vendra-localization": "self.version",
+        "misaf/vendra-reseller": "self.version",
+        "misaf/vendra-store": "self.version",
+        "misaf/vendra-subscription": "self.version",
+        "misaf/vendra-support": "self.version",
+        "misaf/vendra-tenant": "self.version",
+        "misaf/vendra-user": "self.version",
+        "spatie/laravel-package-tools": "^1.93.1",
+        "spatie/laravel-settings": "^3.9"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Misaf\\VendraConsole\\": "src/",
+            "Misaf\\VendraConsole\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Misaf\\VendraConsole\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true,
+            "phpstan/extension-installer": true
+        },
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraConsole\\Providers\\ConsoleServiceProvider",
+                "Misaf\\VendraConsole\\Providers\\ConsolePanelServiceProvider"
+            ]
+        }
+    },
+    "$schema": "https://getcomposer.org/schema.json"
+}

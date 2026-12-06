@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Misaf\VendraConsole\Filament\Resources\ActivityLogs\Pages;
+
+use Filament\Resources\Pages\ListRecords;
+use Misaf\VendraConsole\Filament\Resources\ActivityLogs\ActivityLogResource;
+
+final class ListActivityLogs extends ListRecords
+{
+    protected static string $resource = ActivityLogResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [];
+    }
+}
