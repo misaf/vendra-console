@@ -1,6 +1,8 @@
 {
     "name": "misaf/vendra-console",
     "description": "The console (platform admin) panel for the Vendra platform",
+    "license": "MIT",
+    "type": "vendra-module",
     "keywords": [
         "laravel",
         "filamentphp",
@@ -8,8 +10,6 @@
         "vendra",
         "console"
     ],
-    "homepage": "https://github.com/misaf/vendra-console",
-    "license": "MIT",
     "authors": [
         {
             "name": "Ehsan Mahmoodi",
@@ -17,7 +17,11 @@
             "role": "Developer"
         }
     ],
-    "type": "vendra-module",
+    "homepage": "https://github.com/misaf/vendra-console",
+    "support": {
+        "issues": "https://github.com/misaf/vendra-console/issues",
+        "source": "https://github.com/misaf/vendra-console"
+    },
     "require": {
         "php": "^8.4",
         "awcodes/filament-badgeable-column": "^4.0",
@@ -33,8 +37,8 @@
         "misaf/vendra-currency": "self.version",
         "misaf/vendra-language": "self.version",
         "misaf/vendra-localization": "self.version",
-        "misaf/vendra-store": "self.version",
         "misaf/vendra-reseller": "self.version",
+        "misaf/vendra-store": "self.version",
         "misaf/vendra-subscription": "self.version",
         "misaf/vendra-support": "self.version",
         "misaf/vendra-tenant": "self.version",
@@ -42,6 +46,8 @@
         "spatie/laravel-package-tools": "^1.93.1",
         "spatie/laravel-settings": "^3.9"
     },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "autoload": {
         "psr-4": {
             "Misaf\\VendraConsole\\": "src/",
@@ -51,14 +57,6 @@
     "autoload-dev": {
         "psr-4": {
             "Misaf\\VendraConsole\\Database\\Factories\\": "database/factories/"
-        }
-    },
-    "extra": {
-        "laravel": {
-            "providers": [
-                "Misaf\\VendraConsole\\Providers\\ConsoleServiceProvider",
-                "Misaf\\VendraConsole\\Providers\\ConsolePanelServiceProvider"
-            ]
         }
     },
     "config": {
@@ -71,11 +69,13 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
-    "support": {
-        "issues": "https://github.com/misaf/vendra-console/issues",
-        "source": "https://github.com/misaf/vendra-console"
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Misaf\\VendraConsole\\Providers\\ConsoleServiceProvider",
+                "Misaf\\VendraConsole\\Providers\\ConsolePanelServiceProvider"
+            ]
+        }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true,
     "$schema": "https://getcomposer.org/schema.json"
 }
