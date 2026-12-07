@@ -1173,7 +1173,7 @@ describe('platform currencies, languages and translations', function (): void {
                 'namespace' => 'vendra-language',
                 'group' => 'navigation',
                 'key' => 'language',
-                'text' => ['en' => 'Platform language'],
+                'text' => [['key' => 'en', 'value' => 'Platform language']],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
