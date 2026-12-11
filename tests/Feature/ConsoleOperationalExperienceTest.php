@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Misaf\DockerEngine\Transport\Response;
+use Misaf\DockerEngine\Transport\StreamResponse;
 use Misaf\VendraConsole\Filament\Resources\StorefrontDeployments\Pages\ListStorefrontDeployments;
 use Misaf\VendraConsole\Filament\Resources\StorefrontDeployments\Pages\ViewStorefrontDeployment;
 use Misaf\VendraConsole\Filament\Resources\StorefrontDeployments\StorefrontDeploymentResource;
@@ -186,7 +188,7 @@ it('refreshes the runtime widget from worker snapshots without accessing the run
         ->assertSee(__('vendra-console::attributes.runtime_state_running'))
         ->assertSee('ghcr.io/misaf/vendra-storefront-florist@sha256:abc123');
 
-    expect(count($runtime->transport->requests))->toBe($requestCount);
+    expect($runtime->transport->requests)->toHaveCount($requestCount);
 });
 
 it('degrades deployment inspection and actions when the runtime is unavailable', function (): void {
@@ -194,7 +196,7 @@ it('degrades deployment inspection and actions when the runtime is unavailable',
         'status' => StorefrontDeploymentStatus::Ready,
         'slug' => 'unavailable-runtime',
     ]);
-    bindFakeDockerEngine(fn ($request, bool $stream) => $stream
+    bindFakeDockerEngine(fn ($request, bool $stream): StreamResponse|Response => $stream
         ? dockerStreamResponse('', 500)
         : dockerResponse(['message' => 'The fake runtime is configured as unreachable.'], 500));
 

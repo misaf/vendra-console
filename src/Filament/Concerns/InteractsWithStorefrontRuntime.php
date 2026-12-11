@@ -10,6 +10,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StorefrontDeployment;
+use Misaf\VendraStore\Support\StorefrontRuntimeSnapshot;
 use Misaf\VendraStore\Support\StorefrontRuntimeSnapshots;
 use PDOException;
 use Throwable;
@@ -48,7 +49,7 @@ trait InteractsWithStorefrontRuntime
         try {
             $snapshot = $snapshots->latest($deployment, logs: true);
 
-            if ($snapshot === null) {
+            if (! $snapshot instanceof StorefrontRuntimeSnapshot) {
                 return __('vendra-console::messages.runtime_read_pending');
             }
 
