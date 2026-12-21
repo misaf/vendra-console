@@ -43,7 +43,10 @@ final class StoreForm
                     ->visibleOn('create'),
 
                 Grid::make(2)
-                    ->schema(StorefrontConfigurationFields::creationIdentityFields(optional: true))
+                    ->schema([
+                        ...StorefrontConfigurationFields::creationIdentityFields(optional: true),
+                        StorefrontConfigurationFields::journalToggle(),
+                    ])
                     ->visible(fn (Get $get): bool => $get('create_storefront') === true)
                     ->visibleOn('create')
                     ->columnSpanFull(),

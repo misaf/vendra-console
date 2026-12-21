@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Bus\UniqueLock;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Misaf\DockerEngine\Transport\Request;
 use Misaf\DockerEngine\Transport\Response;
 use Misaf\DockerEngine\Transport\StreamResponse;
 use Misaf\VendraConsole\Filament\Resources\StorefrontDeployments\Pages\ListStorefrontDeployments;
@@ -19,6 +23,7 @@ use Misaf\VendraConsole\Filament\Resources\Stores\StoreResource;
 use Misaf\VendraConsole\Filament\Widgets\ContainerRuntimeHealth;
 use Misaf\VendraConsole\Filament\Widgets\NeedsAttention;
 use Misaf\VendraConsole\Models\Console;
+use Misaf\VendraStore\Actions\DeployStoreStorefrontAction;
 use Misaf\VendraStore\Actions\RecordStorefrontRuntimeHealthAction;
 use Misaf\VendraStore\Actions\RecordStorefrontRuntimeSnapshotAction;
 use Misaf\VendraStore\Enums\StorefrontDeploymentStatus;
@@ -319,24 +324,57 @@ describe('store row storefront operations', function (): void {
         );
     });
 
-    it('queues a forced redeployment from the store row', function (): void {
+    it('keeps the storefront Journal setting across forced replacements', function (): void {
         Queue::fake();
-        $store = Store::factory()->active()->create();
-        $deployment = StorefrontDeployment::factory()->for($store)->create([
+        $deployment = StorefrontDeployment::factory()->for(Store::factory()->active())->create([
             'status' => StorefrontDeploymentStatus::Ready,
+            'slug' => 'acme-flowers',
+            'domain' => 'acme.test',
         ]);
-
+        $other = StorefrontDeployment::factory()->for(Store::factory()->active())->create();
+        $runtime = fakeExistingStorefront();
         actAsOperationalConsoleUser();
 
-        livewire(ListStores::class)
-            ->call('loadTable')
-            ->callAction(TestAction::make('redeployStorefront')->table($store))
+        $action = TestAction::make('redeployStorefront')->table($deployment->store()->firstOrFail());
+        $component = livewire(ListStores::class)->call('loadTable');
+        $component->mountAction($action)
+            ->assertSchemaStateSet(['storefront_journal_enabled' => false])
+            ->fillForm(['storefront_journal_enabled' => true])
+            ->callMountedAction()
             ->assertNotified();
 
-        Queue::assertPushed(
-            ProvisionStorefrontJob::class,
-            fn (ProvisionStorefrontJob $job): bool => $job->deploymentId === $deployment->id && $job->force,
-        );
+        $runDeployment = function () use ($deployment): void {
+            $job = Queue::pushed(ProvisionStorefrontJob::class)->last();
+            expect($job->deploymentId)->toBe($deployment->id)
+                ->and($job->force)->toBeTrue();
+            $job->handle(resolve(DeployStoreStorefrontAction::class));
+            new UniqueLock(Cache::driver())->release($job);
+        };
+        $runDeployment();
+
+        $component->mountAction($action)
+            ->assertSchemaStateSet(['storefront_journal_enabled' => true])
+            ->callMountedAction()
+            ->assertNotified();
+        $runDeployment();
+
+        $component->mountAction($action)
+            ->fillForm(['storefront_journal_enabled' => false])
+            ->callMountedAction()
+            ->assertNotified();
+        Queue::assertPushed(ProvisionStorefrontJob::class, 3);
+        $runDeployment();
+
+        $journalEnvironment = collect($runtime->transport->requests)
+            ->filter(fn (Request $request): bool => str_ends_with($request->path, '/containers/create'))
+            ->map(fn (Request $request): string => collect(Arr::get($request->body, 'Env', []))
+                ->first(fn (string $entry): bool => str_starts_with($entry, 'VF_JOURNAL_ENABLED=')))
+            ->values()
+            ->all();
+
+        expect($journalEnvironment)->toBe(['VF_JOURNAL_ENABLED=1', 'VF_JOURNAL_ENABLED=1', 'VF_JOURNAL_ENABLED=0'])
+            ->and($deployment->refresh()->configuration['journalEnabled'])->toBeFalse()
+            ->and($other->refresh()->configuration)->not->toHaveKey('journalEnabled');
     });
 
     it('queues restart and reconcile of a store storefront on the storefront worker', function (): void {
