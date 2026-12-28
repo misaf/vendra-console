@@ -627,6 +627,33 @@ describe('stores', function (): void {
         expect(StorefrontDeployment::query()->sole()->configuration['journalEnabled'])->toBeTrue();
     });
 
+    it('requires explicit multilingual opt-in and localized names when creating a storefront', function (): void {
+        actAsConsoleAdmin();
+
+        $component = livewire(CreateStore::class)
+            ->assertFormSet(['storefront_default_locale' => 'en', 'storefront_multilingual' => false])
+            ->fillForm([
+                ...consoleStorefrontFormData(),
+                'domain' => 'bilingual.test',
+                'email' => 'admin@bilingual.test',
+                'storefront_default_locale' => 'fa',
+                'storefront_multilingual' => true,
+                'storefront_enabled_locales' => ['fa', 'en'],
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['storefront_name_en' => 'required', 'storefront_name_fa' => 'required']);
+
+        expect(StorefrontDeployment::query()->count())->toBe(0);
+        $component
+            ->fillForm(['storefront_name_en' => 'Rose Garden', 'storefront_name_fa' => 'باغ رز'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        expect(StorefrontDeployment::query()->sole()->configuration['localization'])->toBe([
+            'defaultLocale' => 'fa', 'enabledLocales' => ['fa', 'en'], 'multilingual' => true,
+        ]);
+    });
+
     it('shows the deployment identity and Journal toggle when creating a store', function (): void {
         actAsConsoleAdmin();
 

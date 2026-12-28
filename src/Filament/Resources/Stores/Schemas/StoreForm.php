@@ -45,6 +45,8 @@ final class StoreForm
                 Grid::make(2)
                     ->schema([
                         ...StorefrontConfigurationFields::creationIdentityFields(optional: true),
+                        ...StorefrontConfigurationFields::localeFields(),
+                        ...StorefrontConfigurationFields::creationLocaleNames(),
                         StorefrontConfigurationFields::journalToggle(),
                     ])
                     ->visible(fn (Get $get): bool => $get('create_storefront') === true)
