@@ -612,6 +612,9 @@ describe('stores', function (): void {
                 ...consoleStorefrontFormData(),
                 'storefront_slug' => 'acme',
                 'storefront_journal_enabled' => true,
+                'storefront_ordering_enabled' => true,
+                'storefront_order_history_enabled' => false,
+                'storefront_wishlist_enabled' => true,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -624,7 +627,12 @@ describe('stores', function (): void {
             'username' => 'admin',
             'email' => 'admin@gmail.com',
         ]);
-        expect(StorefrontDeployment::query()->sole()->configuration['journalEnabled'])->toBeTrue();
+        expect(StorefrontDeployment::query()->sole()->configuration)->toMatchArray([
+            'journalEnabled' => true,
+            'orderingEnabled' => true,
+            'orderHistoryEnabled' => false,
+            'wishlistEnabled' => true,
+        ]);
     });
 
     it('requires explicit multilingual opt-in and localized names when creating a storefront', function (): void {
@@ -663,7 +671,12 @@ describe('stores', function (): void {
             ->assertFormFieldExists('create_storefront')
             ->assertFormFieldExists('storefront_image_id')
             ->assertFormFieldExists('storefront_slug')
-            ->assertFormSet(['storefront_journal_enabled' => false])
+            ->assertFormSet([
+                'storefront_journal_enabled' => false,
+                'storefront_ordering_enabled' => false,
+                'storefront_order_history_enabled' => false,
+                'storefront_wishlist_enabled' => false,
+            ])
             ->assertFormFieldDoesNotExist('storefront_mobile_phone')
             // The reseller is optional, so it must not appear among the errors.
             ->assertFormFieldExists('reseller_id')

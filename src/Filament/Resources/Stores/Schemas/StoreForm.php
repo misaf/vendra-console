@@ -48,6 +48,7 @@ final class StoreForm
                         ...StorefrontConfigurationFields::localeFields(),
                         ...StorefrontConfigurationFields::creationLocaleNames(),
                         StorefrontConfigurationFields::journalToggle(),
+                        ...StorefrontConfigurationFields::commerceToggles(),
                     ])
                     ->visible(fn (Get $get): bool => $get('create_storefront') === true)
                     ->visibleOn('create')

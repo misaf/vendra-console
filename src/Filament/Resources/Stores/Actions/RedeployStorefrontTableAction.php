@@ -12,6 +12,7 @@ use Misaf\VendraStore\Actions\RedeployStoreStorefrontAction;
 use Misaf\VendraStore\Filament\Schemas\StorefrontConfigurationFields;
 use Misaf\VendraStore\Models\Store;
 use Misaf\VendraStore\Models\StorefrontDeployment;
+use Misaf\VendraStore\Support\StorefrontConfigurationMap;
 
 final class RedeployStorefrontTableAction extends Action
 {
@@ -29,9 +30,10 @@ final class RedeployStorefrontTableAction extends Action
         $this
             ->label(__('vendra-console::actions.redeploy_storefront'))
             ->icon(Heroicon::OutlinedCloudArrowUp)
-            ->schema([StorefrontConfigurationFields::journalToggle()])
+            ->schema([StorefrontConfigurationFields::journalToggle(), ...StorefrontConfigurationFields::commerceToggles()])
             ->fillForm(fn (Store $record): array => [
                 'storefront_journal_enabled' => ($record->storefrontDeployment?->configuration['journalEnabled'] ?? false) === true,
+                ...array_map(fn (string $key): bool => ($record->storefrontDeployment?->configuration[$key] ?? false) === true, StorefrontConfigurationMap::COMMERCE_FIELDS),
             ])
             ->requiresConfirmation()
             ->visible(fn (Store $record): bool => $record->storefrontDeployment instanceof StorefrontDeployment && ! $record->keepsStorefrontDown())
@@ -46,7 +48,14 @@ final class RedeployStorefrontTableAction extends Action
 
                 self::run(
                     function () use ($redeployStorefront, $deployment, $data): void {
-                        $redeployStorefront->execute($deployment, Arr::boolean($data, 'storefront_journal_enabled'));
+                        $commerceForm = [];
+                        foreach (array_keys(StorefrontConfigurationMap::COMMERCE_FIELDS) as $field) {
+                            if (array_key_exists($field, $data)) {
+                                $commerceForm[$field] = $data[$field] === true;
+                            }
+                        }
+
+                        $redeployStorefront->execute($deployment, Arr::boolean($data, 'storefront_journal_enabled'), $commerceForm);
                     },
                     __('vendra-console::messages.storefront_redeployment_queued'),
                 );

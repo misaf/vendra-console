@@ -324,7 +324,7 @@ describe('store row storefront operations', function (): void {
         );
     });
 
-    it('keeps the storefront Journal setting across forced replacements', function (): void {
+    it('keeps independent storefront capability settings across forced replacements', function (): void {
         Queue::fake();
         $deployment = StorefrontDeployment::factory()->for(Store::factory()->active())->create([
             'status' => StorefrontDeploymentStatus::Ready,
@@ -332,6 +332,7 @@ describe('store row storefront operations', function (): void {
             'domain' => 'acme.test',
         ]);
         $other = StorefrontDeployment::factory()->for(Store::factory()->active())->create();
+        $otherConfiguration = $other->configuration;
         $runtime = fakeExistingStorefront();
         actAsOperationalConsoleUser();
 
@@ -339,7 +340,7 @@ describe('store row storefront operations', function (): void {
         $component = livewire(ListStores::class)->call('loadTable');
         $component->mountAction($action)
             ->assertSchemaStateSet(['storefront_journal_enabled' => false])
-            ->fillForm(['storefront_journal_enabled' => true])
+            ->fillForm(['storefront_journal_enabled' => true, 'storefront_ordering_enabled' => true, 'storefront_wishlist_enabled' => true])
             ->callMountedAction()
             ->assertNotified();
 
@@ -353,13 +354,13 @@ describe('store row storefront operations', function (): void {
         $runDeployment();
 
         $component->mountAction($action)
-            ->assertSchemaStateSet(['storefront_journal_enabled' => true])
+            ->assertSchemaStateSet(['storefront_journal_enabled' => true, 'storefront_ordering_enabled' => true, 'storefront_order_history_enabled' => false, 'storefront_wishlist_enabled' => true])
             ->callMountedAction()
             ->assertNotified();
         $runDeployment();
 
         $component->mountAction($action)
-            ->fillForm(['storefront_journal_enabled' => false])
+            ->fillForm(['storefront_journal_enabled' => false, 'storefront_ordering_enabled' => false, 'storefront_order_history_enabled' => true])
             ->callMountedAction()
             ->assertNotified();
         Queue::assertPushed(ProvisionStorefrontJob::class, 3);
@@ -374,7 +375,8 @@ describe('store row storefront operations', function (): void {
 
         expect($journalEnvironment)->toBe(['VF_JOURNAL_ENABLED=1', 'VF_JOURNAL_ENABLED=1', 'VF_JOURNAL_ENABLED=0'])
             ->and($deployment->refresh()->configuration['journalEnabled'])->toBeFalse()
-            ->and($other->refresh()->configuration)->not->toHaveKey('journalEnabled');
+            ->and($deployment->configuration)->toMatchArray(['orderingEnabled' => false, 'orderHistoryEnabled' => true, 'wishlistEnabled' => true])
+            ->and($other->refresh()->configuration)->toBe($otherConfiguration);
     });
 
     it('queues restart and reconcile of a store storefront on the storefront worker', function (): void {
